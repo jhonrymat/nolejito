@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <title>Generador H5P Automatizado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .collapse-content {
+            display: none;
+        }
+
+        .collapse-content.open {
+            display: block;
+        }
+
+        .rotate-180 {
+            transform: rotate(180deg);
+            transition: transform 0.3s ease;
+        }
+
+        .tab-btn {
+            padding: 12px 32px;
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: #6b7280;
+            background: none;
+            border: none;
+            border-bottom: 4px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #6366f1;
+        }
+
+        .tab-btn.active {
+            color: #4f46e5 !important;
+            border-bottom-color: #4f46e5 !important;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen font-sans">
+
+    <div class="max-w-4xl mx-auto p-6">
+        <!-- div centrado -->
+        <div class="flex justify-center">
+            <img class="text-center mb-10 mt-8" width="25%" src="img/nolejito.png" alt="nolejito Logo" />
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex justify-center mb-8 border-b border-gray-300">
+            <button onclick="openTab('quiz')"
+                class="tab-btn active px-8 py-3 text-lg font-medium border-b-4 border-indigo-600 text-indigo-600">
+                Cuestionarios
+            </button>
+            <button onclick="openTab('game')"
+                class="tab-btn px-8 py-3 text-lg font-medium text-gray-600 hover:text-indigo-600">
+                Juegos Educativos
+            </button>
+            <button onclick="openTab('video')"
+                class="tab-btn px-8 py-3 text-lg font-medium text-gray-600 hover:text-indigo-600 whitespace-nowrap">
+                Videos Interactivos
+            </button>
+        </div>
+
+        <!-- Formulario Cuestionarios -->
+        <form id="quiz-form" class="tab-content active bg-white rounded-xl shadow-lg p-8"
+            onsubmit="submitForm(event, this)" enctype="multipart/form-data">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-6 text-center">GENERADOR DE CUESTIONARIOS H5P</h2>
+
+            <!-- Tipo de Cuestionario -->
+            <div class="mb-6">
+                <label class="block text-lg font-medium mb-3">1️⃣ Tipo de Cuestionario <span
+                        class="text-red-600">*</span></label>
+                <select name="quizType" required onchange="showQuizOptions(this.value)"
+                    class="w-full p-3 border rounded-lg text-lg">
+                    <option value="">Seleccionar...</option>
+                    <option value="multiple">Opción Múltiple</option>
+                    <option value="truefalse">Verdadero/Falso</option>
+                    <option value="fillblanks">Rellenar Espacios</option>
+                    <option value="essay">Ensayo/Texto Libre</option>
+                    <option value="mixed">Mixto (varios tipos)</option>
+                </select>
+            </div>
+
+            <!-- Contenido Fuente -->
+            <!-- Contenido Fuente - VERSIÓN MEJORADA -->
+            <div class="mb-6">
+                <label class="block text-lg font-medium mb-4">2️⃣ Contenido Fuente <span
+                        class="text-red-600">*</span></label>
+
+                <div class="space-y-4">
+                    <!-- Opción 1: Subir archivo -->
+                    <label class="flex items-start cursor-pointer p-4 border rounded-lg hover:bg-gray-50 transition">
+                        <input type="radio" name="sourceType" value="file" checked class="mt-1 mr-4" required />
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-800">Subir archivo</div>
+                            <div class="text-sm text-gray-600">PDF, Word (.docx), TXT</div>
+                            <input type="file" name="file" accept=".pdf,.doc,.docx,.txt"
+                                class="mt-3 w-full p-3 border rounded-lg" required />
+                        </div>
+                    </label>
+
+                    <!-- Opción 2: Pegar texto -->
+                    <label class="flex items-start cursor-pointer p-4 border rounded-lg hover:bg-gray-50 transition">
+                        <input type="radio" name="sourceType" value="text" class="mt-1 mr-4" required />
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-800">Pegar texto directamente</div>
+                            <div class="text-sm text-gray-600">Ideal para textos cortos o copiados</div>
+                            <textarea name="textContent" rows="6" placeholder="Pega aquí todo el contenido..."
+                                class="hidden mt-3 w-full p-3 border rounded-lg resize-vertical"></textarea>
+                        </div>
+                    </label>
+
+                    <!-- Opción 3: URL de YouTube (NUEVA) -->
+                    <label class="flex items-start cursor-pointer p-4 border rounded-lg hover:bg-gray-50 transition">
+                        <input type="radio" name="sourceType" value="youtube" class="mt-1 mr-4" required />
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-800 flex items-center">
+                                URL de YouTube
+                                <span class="ml-2 text-red-500 text-xs">NUEVO</span>
+                            </div>
+                            <div class="text-sm text-gray-600 mb-2">Extraerá transcripción automática o resumen</div>
+                            <input type="url" name="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..."
+                                class="hidden mt-2 w-full p-3 border rounded-lg"
+                                pattern="https?://.*(youtube\.com|youtu\.be).*" />
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Configuración Básica -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block font-medium">Título del cuestionario</label>
+                    <input type="text" name="title" required class="w-full p-3 border rounded-lg mt-1" />
+                </div>
+                <div>
+                    <label class="block font-medium">Cantidad de preguntas</label>
+                    <select name="questionCount" required class="w-full p-3 border rounded-lg mt-1">
+                        <option>5</option>
+                        <option>10</option>
+                        <option selected>15</option>
+                        <option>20</option>
+                        <option>30</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-medium">Idioma</label>
+                    <select name="language" class="w-full p-3 border rounded-lg mt-1">
+                        <option selected>Español</option>
+                        <option>Inglés</option>
+                        <option>Francés</option>
+                        <option>Portugués</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-medium">Nivel</label>
+                    <select name="level" class="w-full p-3 border rounded-lg mt-1">
+                        <option>Básico</option>
+                        <option selected>Intermedio</option>
+                        <option>Avanzado</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Opciones Específicas (dependientes) -->
+            <div id="quiz-specific-options" class="mb-6"></div>
+
+            <!-- Opciones Avanzadas (colapsable) -->
+            <!-- ===== OPCIONES AVANZADAS - VERSIÓN QUE SÍ FUNCIONA ===== -->
+            <details class="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+                <summary class="cursor-pointer font-bold text-lg flex justify-between items-center select-none">
+                    <span class="text-indigo-700">Opciones Avanzadas</span>
+                    <i class="fas fa-chevron-down text-indigo-600 transition-transform duration-300"></i>
+                </summary>
+
+                <!-- Este div se muestra/oculta automáticamente con <details> -->
+                <div class="mt-5 space-y-4 pl-2 border-l-4 border-indigo-300">
+                    <!-- CUESTIONARIOS -->
+                    <label class="flex items-center"><input type="checkbox" name="detailedFeedback"
+                            class="mr-3 w-5 h-5 text-indigo-600"> Incluir retroalimentación detallada</label>
+                    <label class="flex items-center"><input type="checkbox" name="showProgress"
+                            class="mr-3 w-5 h-5 text-indigo-600"> Mostrar progreso</label>
+                    <label class="flex items-center"><input type="checkbox" name="shuffleQuestions" checked
+                            class="mr-3 w-5 h-5 text-indigo-600"> Barajar preguntas</label>
+                    <div class="flex items-center gap-3">
+                        <label class="font-medium">Límite de tiempo (minutos):</label>
+                        <input type="number" name="timeLimit" min="1" max="180" placeholder="Opcional"
+                            class="w-24 p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+            </details>
+
+            <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-lg text-xl transition">
+                Generar Cuestionario
+            </button>
+        </form>
+
+        <!-- Formulario Juegos -->
+        <form id="game-form" class="tab-content bg-white rounded-xl shadow-lg p-8" onsubmit="submitForm(event, this)"
+            enctype="multipart/form-data">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-6 text-center">GENERADOR DE JUEGOS EDUCATIVOS H5P</h2>
+
+            <div class="mb-6">
+                <label class="block text-lg font-medium mb-3">1️⃣ Tipo de Juego <span
+                        class="text-red-600">*</span></label>
+                <select name="gameType" required onchange="showGameOptions(this.value)"
+                    class="w-full p-3 border rounded-lg text-lg">
+                    <option value="">Seleccionar...</option>
+                    <option value="memory">Memory Game (Parejas)</option>
+                    <option value="wordsearch">Sopa de Letras</option>
+                    <option value="dragdrop">Drag & Drop (Arrastrar y soltar)</option>
+                    <option value="roulette">Ruleta de Preguntas</option>
+                </select>
+            </div>
+
+            <!-- Contenido Fuente (igual que arriba) -->
+            <!-- Contenido Fuente - VERSIÓN MEJORADA -->
+            <div class="mb-6">
+                <label class="block text-lg font-medium mb-4">2️⃣ Contenido Fuente <span
+                        class="text-red-600">*</span></label>
+
+                <div class="space-y-4">
+                    <!-- Opción 1: Subir archivo -->
+                    <label class="flex items-start cursor-pointer p-4 border rounded-lg hover:bg-gray-50 transition">
+                        <input type="radio" name="sourceType" value="file" checked class="mt-1 mr-4" required />
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-800">Subir archivo</div>
+                            <div class="text-sm text-gray-600">PDF, Word (.docx), TXT</div>
+                            <input type="file" name="file" accept=".pdf,.doc,.docx,.txt"
+                                class="mt-3 w-full p-3 border rounded-lg" required />
+                        </div>
+                    </label>
+
+                    <!-- Opción 2: Pegar texto -->
+                    <label class="flex items-start cursor-pointer p-4 border rounded-lg hover:bg-gray-50 transition">
+                        <input type="radio" name="sourceType" value="text" class="mt-1 mr-4" required />
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-800">Pegar texto directamente</div>
+                            <div class="text-sm text-gray-600">Ideal para textos cortos o copiados</div>
+                            <textarea name="textContent" rows="6" placeholder="Pega aquí todo el contenido..."
+                                class="hidden mt-3 w-full p-3 border rounded-lg resize-vertical"></textarea>
+                        </div>
+                    </label>
+
+                    <!-- Opción 3: URL de YouTube (NUEVA) -->
+                    <label class="flex items-start cursor-pointer p-4 border rounded-lg hover:bg-gray-50 transition">
+                        <input type="radio" name="sourceType" value="youtube" class="mt-1 mr-4" required />
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-800 flex items-center">
+                                URL de YouTube
+                                <span class="ml-2 text-red-500 text-xs">NUEVO</span>
+                            </div>
+                            <div class="text-sm text-gray-600 mb-2">Extraerá transcripción automática o resumen</div>
+                            <input type="url" name="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..."
+                                class="hidden mt-2 w-full p-3 border rounded-lg"
+                                pattern="https?://.*(youtube\.com|youtu\.be).*" />
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block font-medium">Título del juego</label>
+                    <input type="text" name="title" required class="w-full p-3 border rounded-lg mt-1" />
+                </div>
+                <div>
+                    <label class="block font-medium">Idioma</label>
+                    <select name="language" class="w-full p-3 border rounded-lg mt-1">
+                        <option selected>Español</option>
+                        <option>Inglés</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-medium">Nivel</label>
+                    <select name="level" class="w-full p-3 border rounded-lg mt-1">
+                        <option>Básico</option>
+                        <option selected>Intermedio</option>
+                        <option>Avanzado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="game-specific-options" class="mb-6"></div>
+
+            <!-- ===== OPCIONES AVANZADAS - JUEGOS ===== -->
+            <details class="mb-8 bg-gray-50 rounded-lg p-4 border border-gray-200">
+                <summary class="cursor-pointer font-bold text-lg flex justify-between items-center select-none">
+                    <span class="text-indigo-700">Opciones Avanzadas</span>
+                    <i class="fas fa-chevron-down text-indigo-600 transition-transform duration-300"></i>
+                </summary>
+
+                <div class="mt-5 space-y-4 pl-2 border-l-4 border-indigo-300">
+                    <label class="flex items-center"><input type="checkbox" name="retryButton" checked
+                            class="mr-3 w-5 h-5 text-indigo-600"> Habilitar botón de reintentar</label>
+                    <label class="flex items-center"><input type="checkbox" name="showSolutions"
+                            class="mr-3 w-5 h-5 text-indigo-600"> Mostrar soluciones al final</label>
+                    <label class="flex items-center"><input type="checkbox" name="feedback"
+                            class="mr-3 w-5 h-5 text-indigo-600"> Incluir retroalimentación por respuesta</label>
+                </div>
+            </details>
+
+            <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-lg text-xl transition">
+                Generar Juego
+            </button>
+        </form>
+
+        <!-- === TAB 3: VIDEOS INTERACTIVOS (NUEVO) === -->
+        <div id="video-form" class="tab-content bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-6 text-center">
+                Videos Interactivos
+            </h2>
+            <div class="w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-300"
+                style="min-height: 700px;">
+                <iframe src="https://webhook.maddigo.com.co/form/8032f0a9-2b08-4e5d-91ae-3b3c052d5d1f" width="100%"
+                    height="900" frameborder="0" scrolling="yes" allowfullscreen style="border: none;">
+                </iframe>
+            </div>
+            <p class="text-center text-gray-600 mt-4 text-sm">
+                Formulario externo para crear videos interactivos con Maddigo
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Cambiar pestañas
+        function openTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active', 'border-indigo-600', 'text-indigo-600');
+                b.classList.add('text-gray-600');
+            });
+            document.getElementById(tab + '-form').classList.add('active');
+            event.target.classList.add('active', 'border-indigo-600', 'text-indigo-600');
+        }
+
+        // Mostrar solo el campo correspondiente según la opción seleccionada
+        document.querySelectorAll('input[name="sourceType"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                const form = this.closest('form');
+                const selected = this.value;
+
+                form.querySelectorAll('input[name="file"], textarea[name="textContent"], input[name="youtubeUrl"]').forEach(el => {
+                    el.classList.add('hidden');
+                    el.removeAttribute('required');
+                });
+
+                if (selected === 'file') {
+                    form.querySelector('input[name="file"]').classList.remove('hidden');
+                    form.querySelector('input[name="file"]').setAttribute('required', '');
+                } else if (selected === 'text') {
+                    form.querySelector('textarea[name="textContent"]').classList.remove('hidden');
+                    form.querySelector('textarea[name="textContent"]').setAttribute('required', '');
+                } else if (selected === 'youtube') {
+                    const youtubeInput = form.querySelector('input[name="youtubeUrl"]');
+                    youtubeInput.classList.remove('hidden');
+                    youtubeInput.setAttribute('required', '');
+                }
+            });
+        });
+
+        document.querySelectorAll('input[name="sourceType"]:checked').forEach(radio => radio.dispatchEvent(new Event('change')));
+
+        // Opciones específicas de Cuestionarios
+        function showQuizOptions(type) {
+            const container = document.getElementById('quiz-specific-options');
+            container.innerHTML = '';
+            if (!type) return;
+
+            let html = `<div class="bg-gray-50 p-6 rounded-lg"><h3 class="font-bold text-lg mb-4">Opciones específicas</h3>`;
+
+            if (type === 'multiple') {
+                html += `
+      <label><input type="checkbox" name="randomAnswers" checked class="mr-2"/> Mezclar respuestas aleatoriamente</label><br><br>
+      <label><input type="checkbox" name="showSolutionsButton" class="mr-2"/> Mostrar botón de solución</label><br><br>
+      <label><input type="checkbox" name="enableRetry" checked class="mr-2"/> Permitir reintentos</label><br><br>
+      <div class="flex items-center gap-2">
+        <label>Porcentaje para aprobar:</label>
+        <input type="number" name="passPercentage" value="70" min="0" max="100" class="w-24 p-2 border rounded"/>%
+      </div>`;
+            } else if (type === 'truefalse') {
+                html += `
+      <label><input type="checkbox" name="showExplanation" class="mr-2"/> Mostrar explicación al responder</label><br><br>
+      <label><input type="checkbox" name="enableRetry" checked class="mr-2"/> Permitir reintentos</label>`;
+            } else if (type === 'fillblanks') {
+                html += `
+      <label><input type="checkbox" name="caseSensitive" class="mr-2"/> Distinguir mayúsculas/minúsculas</label><br><br>
+      <label><input type="checkbox" name="acceptSpellingErrors" class="mr-2"/> Aceptar errores ortográficos</label><br><br>
+      <div class="flex items-center gap-2">
+        <label>Cantidad de espacios por pregunta:</label>
+        <select name="blanksPerQuestion" class="p-2 border rounded">
+          <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+        </select>
+      </div>`;
+            } else if (type === 'essay') {
+                html += `
+      <div class="grid grid-cols-2 gap-4">
+        <div><label>Longitud mínima (palabras):</label><input type="number" name="minLength" value="50" class="w-full p-2 border rounded mt-1"/></div>
+        <div><label>Longitud máxima (palabras):</label><input type="number" name="maxLength" value="500" class="w-full p-2 border rounded mt-1"/></div>
+      </div><br>
+      <label><input type="checkbox" name="suggestKeywords" class="mr-2"/> Sugerir palabras clave</label>`;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // Opciones específicas de Juegos
+        function showGameOptions(type) {
+            const container = document.getElementById('game-specific-options');
+            container.innerHTML = '';
+            if (!type) return;
+
+            let html = `<div class="bg-gray-50 p-6 rounded-lg"><h3 class="font-bold text-lg mb-4">Opciones específicas</h3>`;
+
+            if (type === 'memory') {
+                html += `
+      <div class="flex items-center gap-3 mb-4"><label>Número de parejas:</label>
+        <select name="pairs" class="p-2 border rounded">
+          <option>6</option><option>8</option><option selected>10</option><option>12</option><option>16</option><option>20</option>
+        </select>
+      </div>
+      <label><input type="checkbox" name="descriptions" class="mr-2"/> Agregar descripciones al acertar</label><br><br>
+      <label><input type="checkbox" name="soundEffects" checked class="mr-2"/> Incluir efectos de sonido</label><br><br>
+      <div class="flex items-center gap-3">
+        <label>Color del tema:</label>
+        <input type="color" name="themeColor" value="#3498db" class="w-20 h-10"/>
+      </div>`;
+            } else if (type === 'wordsearch') {
+                html += `
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div><label>Tamaño de cuadrícula:</label>
+          <select name="gridSize" class="w-full p-2 border rounded mt-1">
+            <option>10x10</option><option selected>15x15</option><option>20x20</option>
+          </select>
+        </div>
+        <div><label>Número de palabras:</label>
+          <select name="wordCount" class="w-full p-2 border rounded mt-1">
+            <option>10</option><option selected>15</option><option>20</option><option>25</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-4"><label>Orientación:</label>
+        <select name="orientation" class="w-full p-2 border rounded mt-1">
+          <option>Horizontal</option><option>Vertical</option><option>Diagonal</option><option selected>Todas</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <label>Límite de tiempo (min):</label>
+        <input type="number" name="timeLimit" placeholder="Opcional" class="w-24 p-2 border rounded"/>
+      </div>`;
+            } else if (type === 'dragdrop') {
+                html += `
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div><label>Número de elementos:</label>
+          <select name="elements" class="w-full p-2 border rounded mt-1">
+            <option>5</option><option selected>8</option><option>10</option><option>12</option>
+          </select>
+        </div>
+        <div><label>Número de zonas:</label>
+          <select name="zones" class="w-full p-2 border rounded mt-1">
+            <option>2</option><option selected>3</option><option>4</option><option>5</option>
+          </select>
+        </div>
+      </div>
+      <label><input type="checkbox" name="singlePoint" class="mr-2"/> Un punto por todo o individual</label><br><br>
+      <label><input type="checkbox" name="enableRetry" checked class="mr-2"/> Permitir reintentos</label>`;
+            } else if (type === 'roulette') {
+                html += `
+      <div class="mb-4"><label>Número de preguntas:</label>
+        <select name="questions" class="w-full p-2 border rounded mt-1">
+          <option>5</option><option selected>10</option><option>15</option><option>20</option>
+        </select>
+      </div>
+      <label><input type="checkbox" name="showProgress" class="mr-2"/> Mostrar progreso</label><br><br>
+      <label><input type="checkbox" name="shuffleQuestions" checked class="mr-2"/> Barajar preguntas</label><br><br>
+      <label><input type="checkbox" name="showResults" checked class="mr-2"/> Mostrar resultados al final</label>`;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // ===== FUNCIÓN DE ENVÍO CORREGIDA =====
+        async function submitForm(e, form) {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+            const sourceType = formData.get('sourceType');
+
+            // Agregar el tipo de formulario
+            formData.append('formType', form.id === 'quiz-form' ? 'quiz' : 'game');
+
+            // Limpiar campos no utilizados según el tipo de fuente
+            if (sourceType === 'file') {
+                formData.delete('textContent');
+                formData.delete('youtubeUrl');
+            } else if (sourceType === 'text') {
+                formData.delete('file');
+                formData.delete('youtubeUrl');
+            } else if (sourceType === 'youtube') {
+                formData.delete('file');
+                formData.delete('textContent');
+            }
+
+            // Convertir checkboxes de 'on' a 'true'
+            const entries = Array.from(formData.entries());
+            for (let [key, value] of entries) {
+                if (value === 'on') {
+                    formData.set(key, 'true');
+                }
+            }
+
+            const webhookUrl = "https://webhook.maddigo.com.co/webhook/0655f1f8-e6a6-4b35-a9dc-a85e9ad291e7";
+
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: "POST",
+                    // NO incluir Content-Type - el navegador lo establece automáticamente
+                    body: formData // FormData directamente, NO JSON
+                });
+
+                if (response.ok) {
+                    alert("¡Enviado correctamente! Tu contenido H5P se está generando...");
+                    form.reset();
+                } else {
+                    alert("Error al enviar. Revisa la consola.");
+                    console.error(await response.text());
+                }
+            } catch (err) {
+                alert("Error de conexión");
+                console.error(err);
+            }
+        }
+
+        // Rotar flecha en <details>
+        document.querySelectorAll('details').forEach(d => {
+            d.addEventListener('toggle', () => {
+                const icon = d.querySelector('i');
+                if (d.open) icon.classList.add('rotate-180');
+                else icon.classList.remove('rotate-180');
+            });
+        });
+
+        document.querySelectorAll('details[open] i').forEach(icon => icon.classList.add('rotate-180'));
+    </script>
+</body>
+
+</html>
